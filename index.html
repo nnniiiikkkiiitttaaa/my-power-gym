@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Power Dashboard — Твой личный фитнес-справочник</title>
+    <meta name="description" content="Интерактивный справочник упражнений: грудь, спина, плечи, ноги. Анализ нагрузки на мышцы в реальном времени.">
+    <meta name="keywords" content="фитнес, тренировки, упражнения, атлетизм, анатомия мышц">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070708;
+            --sidebar-bg: #0f1115;
+            --accent: #3b82f6;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-dim: #666;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        .sidebar {
+            width: 240px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 10;
+        }
+
+        .logo { padding: 0 25px 30px; font-size: 1.5rem; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-dim);
+            font-weight: 600;
+            border: none;
+            background: none;
+            text-align: left;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(59, 130, 246, 0.1); }
+        .nav-item.active { border-left: 4px solid var(--accent); }
+
+        .header-top {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 20;
+        }
+
+        .user-nick-display {
+            border: 2px solid white;
+            padding: 5px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .user-avatar-main {
+            width: 45px; height: 45px;
+            border: 2px solid white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; background: var(--sidebar-bg);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 80px 40px 40px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .categories-nav {
+            display: flex; gap: 25px; margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px; overflow-x: auto; scrollbar-width: none;
+        }
+
+        .cat-item {
+            cursor: pointer; color: var(--text-dim);
+            font-weight: 500; transition: 0.3s;
+            white-space: nowrap; text-transform: lowercase;
+        }
+
+        .cat-item:hover, .cat-item.active { color: white; }
+        .cat-item.active { border-bottom: 2px solid var(--accent); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .exercise-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px 15px;
+            position: relative;
+            height: 140px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+
+        .exercise-card:hover { border-color: var(--accent); transform: scale(1.02); }
+
+        .stats-overlay {
+            position: absolute; inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 20px; padding: 15px;
+            display: flex; flex-direction: column; justify-content: center;
+            opacity: 0; transition: 0.2s;
+        }
+
+        .exercise-card:hover .stats-overlay { opacity: 1; }
+
+        .bar-bg { background: #222; height: 5px; border-radius: 10px; margin-top: 3px; }
+        .bar-fill { background: var(--accent); height: 100%; border-radius: 10px; box-shadow: 0 0 10px var(--accent); }
+        .stat-lbl { display: flex; justify-content: space-between; font-size: 0.7rem; color: #aaa; margin-top: 8px; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .profile-card {
+            max-width: 450px; background: var(--card-bg);
+            padding: 30px; border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input {
+            width: 100%; padding: 12px; margin: 10px 0 20px;
+            background: #111; border: 1px solid #333;
+            border-radius: 8px; color: white; box-sizing: border-box;
+        }
+
+        .btn {
+            background: var(--accent); color: white; border: none;
+            padding: 12px 30px; border-radius: 8px;
+            cursor: pointer; font-weight: bold; width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="header-top">
+        <div class="user-nick-display" id="head-nick">НИК</div>
+        <div class="user-avatar-main" id="head-ava">👤</div>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo">⚡ POWER</div>
+        <button class="nav-item active" onclick="tab('ex', this)">Упражнения</button>
+        <button class="nav-item" onclick="tab('prof', this)">Профиль</button>
+    </div>
+
+    <div class="main-content">
+        <div id="ex-page" class="page active">
+            <div class="categories-nav">
+                <div class="cat-item active" onclick="filterEx('все', this)">все</div>
+                <div class="cat-item" onclick="filterEx('плечи', this)">плечи</div>
+                <div class="cat-item" onclick="filterEx('грудь', this)">грудь</div>
+                <div class="cat-item" onclick="filterEx('бицепс', this)">бицепс</div>
+                <div class="cat-item" onclick="filterEx('спина', this)">спина</div>
+                <div class="cat-item" onclick="filterEx('ноги', this)">ноги</div>
+                <div class="cat-item" onclick="filterEx('пресс', this)">пресс</div>
+            </div>
+            <h1>Привет, <span id="greet-name">Атлет</span>!</h1>
+            <div class="grid" id="exercise-grid"></div>
+        </div>
+
+        <div id="prof-page" class="page">
+            <h1>Настройки</h1>
+            <div class="profile-card">
+                <label>Твой никнейм:</label>
+                <input type="text" id="nick-in" placeholder="Введите ник...">
+                <button class="btn" onclick="saveData()">Сохранить данные</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        const exercises = [
+            {n: "Отжимания", i: "💪", cat: "грудь", m: [["Грудь", 60], ["Трицепс", 40]]},
+            {n: "Приседания", i: "🦵", cat: "ноги", m: [["Ноги", 70], ["Ягодицы", 30]]},
+            {n: "Армейский жим", i: "🎖️", cat: "плечи", m: [["Плечи", 80]]},
+            {n: "Подтягивания", i: "🧗", cat: "спина", m: [["Спина", 85], ["Бицепс", 15]]},
+            {n: "Бицепс", i: "🦾", cat: "бицепс", m: [["Бицепс", 100]]},
+            {n: "Планка", i: "🧱", cat: "пресс", m: [["Пресс", 100]]},
+            {n: "Жим лежа", i: "🏋️", cat: "грудь", m: [["Грудь", 90]]},
+            {n: "Махи", i: "🦅", cat: "плечи", m: [["Дельты", 100]]},
+            {n: "Тяга", i: "🚣", cat: "спина", m: [["Широчайшие", 100]]}
+            // Можно добавить еще до 30 штук
+        ];
+
+        function renderEx(filter = 'все') {
+            const grid = document.getElementById('exercise-grid');
+            grid.innerHTML = '';
+            exercises.forEach(ex => {
+                if (filter === 'все' || ex.cat === filter) {
+                    let st = ex.m.map(m => `
+                        <div class="stat-lbl"><span>${m[0]}</span><span>${m[1]}%</span></div>
+                        <div class="bar-bg"><div class="bar-fill" style="width:${m[1]}%"></div></div>
+                    `).join('');
+                    grid.innerHTML += `<div class="exercise-card">
+                        <div style="font-size:35px">${ex.i}</div>
+                        <div>${ex.n}</div>
+                        <div class="stats-overlay">
+                            <small>Нагрузка:</small>${st}
+                        </div>
+                    </div>`;
+                }
+            });
+        }
+
+        function filterEx(c, el) {
+            document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            renderEx(c);
+        }
+
+        function tab(t, b) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(t + '-page').classList.add('active');
+            b.classList.add('active');
+        }
+
+        function saveData() {
+            const n = document.getElementById('nick-in').value;
+            if(n) {
+                localStorage.setItem('nick', n);
+                document.getElementById('head-nick').innerText = n;
+                document.getElementById('greet-name').innerText = n;
+                alert('Сохранено!');
+            }
+        }
+
+        window.onload = () => {
+            const sn = localStorage.getItem('nick') || 'ZBRBFA';
+            document.getElementById('head-nick').innerText = sn;
+            document.getElementById('greet-name').innerText = sn;
+            renderEx();
+        }
+
+        particlesJS("particles-js", { "particles": { "number": { "value": 40 }, "opacity": { "value": 0.1 }, "move": { "speed": 1 } } });
+    </script>
+</body>
+</html>
