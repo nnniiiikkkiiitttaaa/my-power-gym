@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Dashboard - Professional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070708;
+            --sidebar-bg: #0f1115;
+            --accent: #3b82f6;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-dim: #666;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 10;
+        }
+
+        .logo { padding: 0 25px 30px; font-size: 1.5rem; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-dim);
+            font-weight: 600;
+            border: none;
+            background: none;
+            text-align: left;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(59, 130, 246, 0.1); }
+        .nav-item.active { border-left: 4px solid var(--accent); }
+
+        /* Top Header */
+        .header-top {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 20;
+        }
+
+        .user-nick-display {
+            border: 2px solid white;
+            padding: 5px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .user-avatar-main {
+            width: 45px;
+            height: 45px;
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: var(--sidebar-bg);
+        }
+
+        /* Category Nav */
+        .categories-nav {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .cat-item {
+            cursor: pointer;
+            color: var(--text-dim);
+            font-weight: 500;
+            transition: 0.3s;
+            white-space: nowrap;
+            text-transform: lowercase;
+            padding-bottom: 5px;
+        }
+
+        .cat-item:hover, .cat-item.active { color: white; }
+        .cat-item.active { border-bottom: 2px solid var(--accent); }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 80px 40px 40px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .exercise-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px 15px;
+            position: relative;
+            height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .exercise-card:hover { border-color: var(--accent); background: rgba(255,255,255,0.08); }
+
+        /* Stats Popup */
+        .stats-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .exercise-card:hover .stats-overlay { opacity: 1; }
+
+        .bar-bg { background: #222; height: 5px; border-radius: 10px; margin-top: 3px; }
+        .bar-fill { background: var(--accent); height: 100%; border-radius: 10px; box-shadow: 0 0 10px var(--accent); }
+        .stat-lbl { display: flex; justify-content: space-between; font-size: 0.7rem; color: #aaa; margin-top: 8px; }
+
+        /* Profile Section */
+        .profile-card {
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .avatar-picker { display: flex; gap: 15px; margin: 20px 0; }
+        .ava-option {
+            width: 55px; height: 55px;
+            border: 2px solid #444;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 24px; transition: 0.3s;
+        }
+
+        .ava-option.selected { border-color: var(--accent); background: rgba(59, 130, 246, 0.2); }
+
+        input {
+            width: 100%; padding: 15px; margin: 10px 0 25px;
+            background: #111; border: 1px solid #333;
+            border-radius: 10px; color: white; font-size: 1rem;
+        }
+
+        .btn {
+            background: var(--accent); color: white; border: none;
+            padding: 15px 40px; border-radius: 10px;
+            cursor: pointer; font-weight: bold; font-size: 1rem; width: 100%;
+        }
+
+        .btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="header-top">
+        <div class="user-nick-display" id="head-nick">НИК</div>
+        <div class="user-avatar-main" id="head-ava">👤</div>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo">⚡ POWER</div>
+        <button class="nav-item active" onclick="tab('ex', this)">Упражнения</button>
+        <button class="nav-item" onclick="tab('prof', this)">Профиль</button>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="ex-page" class="page active">
+            <div class="categories-nav">
+                <div class="cat-item active" onclick="filterEx('все', this)">все</div>
+                <div class="cat-item" onclick="filterEx('плечи', this)">плечи</div>
+                <div class="cat-item" onclick="filterEx('грудь', this)">грудь</div>
+                <div class="cat-item" onclick="filterEx('бицепс', this)">бицепс</div>
+                <div class="cat-item" onclick="filterEx('трицепс', this)">трицепс</div>
+                <div class="cat-item" onclick="filterEx('спина', this)">спина</div>
+                <div class="cat-item" onclick="filterEx('ноги', this)">ноги</div>
+                <div class="cat-item" onclick="filterEx('пресс', this)">пресс</div>
+            </div>
+
+            <h1 style="margin-top: 0;">Привет, <span id="greet-name">Атлет</span>!</h1>
+            <p style="color: var(--text-dim);">Достоверная информация о нагрузке на мышцы:</p>
+            
+            <div class="grid" id="exercise-grid"></div>
+        </div>
+
+        <div id="prof-page" class="page">
+            <h1>Настройки профиля</h1>
+            <div class="profile-card">
+                <label>Ваш никнейм:</label>
+                <input type="text" id="nick-in" placeholder="Введите ник...">
+                
+                <label>Выберите аватар:</label>
+                <div class="avatar-picker">
+                    <div class="ava-option" onclick="setAva('👤', this)">👤</div>
+                    <div class="ava-option" onclick="setAva('🥷', this)">🥷</div>
+                    <div class="ava-option" onclick="setAva('🤖', this)">🤖</div>
+                    <div class="ava-option" onclick="setAva('🦁', this)">🦁</div>
+                    <div class="ava-option" onclick="setAva('⚡', this)">⚡</div>
+                </div>
+
+                <button class="btn" onclick="saveData()">Сохранить профиль</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // База данных упражнений (30 штук)
+        const exercises = [
+            {n: "Отжимания", i: "💪", cat: "грудь", m: [["Грудь", 60], ["Трицепс", 30], ["Плечи", 10]]},
+            {n: "Жим лежа", i: "🏋️", cat: "грудь", m: [["Грудь", 80], ["Трицепс", 20]]},
+            {n: "Брусья", i: "⏸️", cat: "трицепс", m: [["Трицепс", 70], ["Грудь", 30]]},
+            {n: "Подтягивания", i: "🧗", cat: "спина", m: [["Спина", 85], ["Бицепс", 15]]},
+            {n: "Становая тяга", i: "🏗️", cat: "спина", m: [["Спина", 50], ["Ноги", 50]]},
+            {n: "Приседания", i: "🦵", cat: "ноги", m: [["Квадрицепс", 70], ["Ягодицы", 30]]},
+            {n: "Выпады", i: "🏃", cat: "ноги", m: [["Ягодицы", 60], ["Бедро", 40]]},
+            {n: "Армейский жим", i: "🎖️", cat: "плечи", m: [["Плечи", 80], ["Трицепс", 20]]},
+            {n: "Махи в стороны", i: "🦅", cat: "плечи", m: [["Средняя дельта", 100]]},
+            {n: "Бицепс (гантели)", i: "🦾", cat: "бицепс", m: [["Бицепс", 100]]},
+            {n: "Молотки", i: "🔨", cat: "бицепс", m: [["Бицепс/Плечелучевая", 100]]},
+            {n: "Французский жим", i: "🇫🇷", cat: "трицепс", m: [["Трицепс", 100]]},
+            {n: "Планка", i: "🧱", cat: "пресс", m: [["Пресс", 90], ["Косые", 10]]},
+            {n: "Скручивания", i: "🔄", cat: "пресс", m: [["Верх пресса", 100]]},
+            {n: "Подъем ног", i: "🆙", cat: "пресс", m: [["Низ пресса", 100]]},
+            {n: "Тяга в наклоне", i: "📐", cat: "спина", m: [["Спина", 75], ["Бицепс", 25]]},
+            {n: "Шраги", i: "👔", cat: "спина", m: [["Трапеция", 100]]},
+            {n: "Разгибание ног", i: "🦵", cat: "ноги", m: [["Квадрицепс", 100]]},
+            {n: "Сгибание ног", i: "↩️", cat: "ноги", m: [["Бицепс бедра", 100]]},
+            {n: "Жим Арнольда", i: "🎭", cat: "плечи", m: [["Передняя дельта", 70], ["Боковая", 30]]},
+            {n: "Тяга верхнего блока", i: "⬇️", cat: "спина", m: [["Широчайшие", 90]]},
+            {n: "Кроссовер", i: "🫰", cat: "грудь", m: [["Грудь (изоляция)", 100]]},
+            {n: "Концентрир. бицепс", i: "🎯", cat: "бицепс", m: [["Бицепс (пик)", 100]]},
+            {n: "Разгибание на блоке", i: "⛓️", cat: "трицепс", m: [["Трицепс", 100]]},
+            {n: "Гиперэкстензия", i: "🏹", cat: "спина", m: [["Разгибатели спины", 90]]},
+            {n: "Подъем на носки", i: "🦶", cat: "ноги", m: [["Икроножные", 100]]},
+            {n: "Обратные махи", i: "🧤", cat: "плечи", m: [["Задняя дельта", 100]]},
+            {n: "Велосипед", i: "🚲", cat: "пресс", m: [["Весь пресс", 100]]},
+            {n: "Отжимания на кулаках", i: "👊", cat: "грудь", m: [["Грудь", 50], ["Предплечья", 50]]},
+            {n: "Тяга Т-грифа", i: "🪵", cat: "спина", m: [["Середина спины", 100]]}
+        ];
+
+        let currentAva = '👤';
+
+        // Инициализация при загрузке
+        window.onload = () => {
+            const savedNick = localStorage.getItem('gym_nick') || 'ZBRBFA';
+            const savedAva = localStorage.getItem('gym_ava') || '👤';
+            
+            document.getElementById('head-nick').innerText = savedNick;
+            document.getElementById('greet-name').innerText = savedNick;
+            document.getElementById('head-ava').innerText = savedAva;
+            currentAva = savedAva;
+
+            renderEx();
+        };
+
+        function renderEx(filter = 'все') {
+            const grid = document.getElementById('exercise-grid');
+            grid.innerHTML = '';
+            exercises.forEach(ex => {
+                if (filter === 'все' || ex.cat === filter) {
+                    let stats = ex.m.map(m => `
+                        <div class="stat-lbl"><span>${m[0]}</span><span>${m[1]}%</span></div>
+                        <div class="bar-bg"><div class="bar-fill" style="width: ${m[1]}%;"></div></div>
+                    `).join('');
+                    grid.innerHTML += `
+                        <div class="exercise-card">
+                            <div style="font-size: 35px;">${ex.i}</div>
+                            <div style="font-weight:600; margin-top:5px;">${ex.n}</div>
+                            <div class="stats-overlay">
+                                <small style="font-weight:bold; color:var(--accent)">Мышцы:</small>
+                                ${stats}
+                            </div>
+                        </div>`;
+                }
+            });
+        }
+
+        function filterEx(cat, el) {
+            document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            renderEx(cat);
+        }
+
+        function tab(t, b) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(t + '-page').classList.add('active');
+            b.classList.add('active');
+        }
+
+        function setAva(icon, el) {
+            currentAva = icon;
+            document.querySelectorAll('.ava-option').forEach(a => a.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function saveData() {
+            const nick = document.getElementById('nick-in').value;
+            if(nick) {
+                localStorage.setItem('gym_nick', nick);
+                document.getElementById('head-nick').innerText = nick;
+                document.getElementById('greet-name').innerText = nick;
+            }
+            localStorage.setItem('gym_ava', currentAva);
+            document.getElementById('head-ava').innerText = currentAva;
+            alert("Профиль успешно сохранен!");
+        }
+
+        particlesJS("particles-js", {
+            "particles": { "number": { "value": 50 }, "opacity": { "value": 0.2 }, "move": { "speed": 0.8 } }
+        });
+    </script>
+</body>
+</html>
